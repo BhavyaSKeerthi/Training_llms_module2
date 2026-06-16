@@ -1,0 +1,549 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Deccan AI | Meet the Brain</title>
+<style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:#111113;color:#F6F3F0;min-height:100vh;font-size:14px;}
+
+.topbar{background:#111113;border-bottom:1px solid #1e1e26;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.brand{display:flex;align-items:center;gap:9px;}
+.brand-dot{width:28px;height:28px;background:#175FFF;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex-shrink:0;}
+.brand-name{font-size:13px;font-weight:600;color:#F6F3F0;}
+.brand-sub{font-size:10px;color:#555;margin-top:1px;}
+.mod-pill{background:rgba(23,95,255,.12);border:1px solid rgba(23,95,255,.25);color:#6e9fff;font-size:11px;font-weight:500;padding:4px 11px;border-radius:20px;}
+
+.steps{max-width:900px;margin:18px auto 0;padding:0 24px;display:flex;align-items:center;}
+.step{display:flex;align-items:center;gap:6px;flex:1;min-width:0;}
+.step-num{width:22px;height:22px;border-radius:50%;border:1.5px solid #2a2a34;display:flex;align-items:center;justify-content:center;font-size:10px;color:#444;flex-shrink:0;transition:all .3s;}
+.step-num.active{border-color:#175FFF;color:#6e9fff;background:rgba(23,95,255,.1);}
+.step-num.done{border-color:#00E5C8;background:rgba(0,229,200,.12);color:#00E5C8;}
+.step-lbl{font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s;}
+.step-lbl.active{color:#c8c8d4;}
+.step-line{flex:1;height:1px;background:#1e1e26;margin:0 4px;max-width:36px;transition:background .3s;}
+.step-line.done{background:#00E5C8;}
+
+/* Core container grid - leaves an exact right track for flight paths */
+.layout{max-width:1160px;margin:0 auto;padding:0 24px;position:relative;}
+.content{max-width:860px;min-width:0;padding:18px 0 120px;}
+
+.hero{margin-bottom:18px;}
+.hero-tag{display:inline-block;background:rgba(23,95,255,.12);border:1px solid rgba(23,95,255,.2);color:#6e9fff;font-size:11px;font-weight:500;padding:3px 9px;border-radius:5px;margin-bottom:10px;}
+.hero h1{font-size:20px;font-weight:700;line-height:1.3;color:#F6F3F0;margin-bottom:6px;}
+.hero h1 span{color:#175FFF;}
+.hero p{font-size:13px;color:#6b6b7a;line-height:1.65;}
+
+.card{background:#161619;border:1px solid #1e1e26;border-radius:12px;padding:14px 16px;margin-bottom:12px;transition:border-color .25s,box-shadow .25s;}
+.card.highlight{border-color:rgba(23,95,255,.45);box-shadow:0 0 0 2px rgba(23,95,255,.08);}
+.card-label{font-size:10px;font-weight:600;color:#444;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;}
+
+.info-card{display:flex;gap:12px;}
+.info-icon{width:30px;height:30px;background:rgba(23,95,255,.12);border:1px solid rgba(23,95,255,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:1px;}
+.info-body h3{font-size:12px;font-weight:600;color:#F6F3F0;margin-bottom:4px;}
+.info-body p{font-size:12px;color:#6b6b7a;line-height:1.65;}
+.info-body p strong{color:#c8c8d4;}
+
+.reveal{opacity:0;transform:translateY(5px);transition:all .3s ease;pointer-events:none;}
+.reveal.show{opacity:1;transform:none;pointer-events:auto;}
+
+.hint-bar{background:#161619;border:1px solid #1e1e26;border-radius:8px;padding:9px 13px;font-size:12px;color:#6b6b7a;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.hint-bar.good{border-color:rgba(0,229,200,.3);color:#00E5C8;background:rgba(0,229,200,.04);}
+.hint-bar.bad{border-color:rgba(255,68,80,.3);color:#ff8a94;background:rgba(255,68,80,.04);}
+
+.prog-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.prog-lbl{font-size:11px;color:#444;white-space:nowrap;}
+.prog-track{flex:1;height:4px;background:#1e1e26;border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:#00E5C8;border-radius:2px;width:0%;transition:width .4s;}
+.prog-val{font-size:11px;color:#00E5C8;font-weight:600;min-width:32px;text-align:right;}
+.reset-link{font-size:11px;color:#444;cursor:pointer;background:none;border:none;font-family:'Inter',sans-serif;text-decoration:underline;}
+.reset-link:hover{color:#6e9fff;}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+
+.task-item{background:#111113;border:1px solid rgba(23,95,255,.18);border-radius:8px;padding:9px 11px;margin-bottom:7px;cursor:grab;transition:all .18s;}
+.task-item:last-child{margin-bottom:0;}
+.task-item:hover{border-color:#175FFF;background:rgba(23,95,255,.06);}
+.task-item.placed{opacity:.25;pointer-events:none;border-color:rgba(0,229,200,.25);}
+.task-item.dragging{opacity:.35;}
+.task-badge{display:inline-block;background:rgba(23,95,255,.12);color:#6e9fff;font-size:10px;font-weight:600;padding:1px 7px;border-radius:4px;margin-bottom:4px;}
+.task-text{font-size:12px;color:#c8c8d4;line-height:1.5;}
+.task-item.pulse{animation:pulse 1s ease 3;}
+@keyframes pulse{0%,100%{box-shadow:none;}50%{box-shadow:0 0 0 3px rgba(23,95,255,.2);}}
+
+.phase-drop{border:1.5px dashed #252530;border-radius:8px;padding:11px;margin-bottom:7px;min-height:66px;transition:all .22s;display:flex;flex-direction:column;gap:4px;}
+.phase-drop:last-child{margin-bottom:0;}
+.phase-drop.hover{border-color:#175FFF;background:rgba(23,95,255,.05);}
+.phase-drop.correct{border-style:solid;border-color:rgba(0,229,200,.4);background:rgba(0,229,200,.04);}
+.phase-drop.wrong{border-style:solid;border-color:rgba(255,68,80,.4);animation:shake .25s;}
+@keyframes shake{0%,100%{transform:translateX(0);}30%{transform:translateX(-4px);}70%{transform:translateX(4px);}}
+.phase-num{font-size:10px;color:#444;font-weight:500;}
+.phase-name{font-size:12px;font-weight:600;color:#F6F3F0;}
+.phase-desc{font-size:11px;color:#555;line-height:1.45;}
+.phase-hint{font-size:11px;color:#2e2e3a;font-style:italic;}
+.phase-placed{background:rgba(0,229,200,.08);border:1px solid rgba(0,229,200,.2);border-radius:5px;padding:4px 7px;font-size:11px;color:#00E5C8;margin-top:2px;}
+
+.result-card{display:none;margin-bottom:12px;}
+.result-card.show{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+.result-row{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid #1a1a22;}
+.result-row:last-child{border-bottom:none;}
+.result-dot{width:5px;height:5px;border-radius:50%;background:#00E5C8;flex-shrink:0;margin-top:5px;}
+.result-text{font-size:12px;color:#6b6b7a;line-height:1.6;}
+.result-text strong{color:#c8c8d4;}
+
+.primary-btn{width:100%;background:#175FFF;color:#fff;border:none;padding:9px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s;margin-top:9px;}
+.primary-btn:hover{background:#1249cc;}
+.primary-btn:disabled{opacity:.3;cursor:not-allowed;}
+
+select{width:100%;background:#111113;border:1px solid #252530;color:#F6F3F0;padding:8px 10px;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;cursor:pointer;margin-bottom:9px;outline:none;}
+select:focus{border-color:#175FFF;}
+
+input[type=range]{width:100%;-webkit-appearance:none;height:3px;background:#1e1e26;border-radius:2px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#175FFF;cursor:pointer;border:2px solid #111113;box-shadow:0 1px 4px rgba(0,0,0,.4);}
+input[type=range].lit::-webkit-slider-thumb{background:#00E5C8;}
+.range-labels{display:flex;justify-content:space-between;font-size:10px;color:#444;margin-top:4px;}
+
+.out-box{background:#0d0d10;border:1px solid #1e1e26;border-radius:8px;padding:11px 13px;min-height:100px;font-size:12px;color:#6b6b7a;line-height:1.7;transition:all .25s;white-space:pre-wrap;word-break:break-word;}
+.out-box.active{border-color:rgba(0,229,200,.35);color:#c8c8d4;}
+.out-box.warn{border-color:rgba(255,170,30,.3);color:#c8a040;}
+.out-box.error{border-color:rgba(255,68,80,.3);color:#ff8a94;}
+.out-note{font-size:10px;color:#444;margin-top:6px;}
+
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
+.metric{background:#111113;border:1px solid #1e1e26;border-radius:8px;padding:9px;text-align:center;}
+.metric-val{font-size:15px;font-weight:700;color:#2e2e3a;margin-bottom:2px;transition:color .4s;}
+.metric-val.on{color:#00E5C8;}
+.metric-lbl{font-size:10px;color:#444;}
+
+.brain-wrap{width:110px;height:110px;position:relative;margin:6px auto 10px;display:flex;align-items:center;justify-content:center;}
+.brain-core{width:58px;height:58px;border-radius:50%;background:rgba(23,95,255,.12);border:2px solid rgba(23,95,255,.25);display:flex;align-items:center;justify-content:center;font-size:22px;z-index:2;position:relative;transition:all .4s;}
+.brain-core.on{border-color:rgba(0,229,200,.5);background:rgba(0,229,200,.08);}
+.orbit{position:absolute;border-radius:50%;border:1px solid rgba(23,95,255,.12);top:50%;left:50%;transform:translate(-50%,-50%);transition:border-color .4s;}
+.orbit.on{border-color:rgba(0,229,200,.25);}
+.o1{width:80px;height:80px;}.o2{width:106px;height:106px;}
+.nd{position:absolute;width:5px;height:5px;border-radius:50%;background:rgba(23,95,255,.35);transition:background .4s;}
+.nd.on{background:#00E5C8;}
+
+.pipe-row{display:flex;gap:0;margin-bottom:10px;}
+.p-stage{flex:1;background:#161619;border:1px solid #1e1e26;padding:10px 6px;cursor:pointer;transition:all .2s;border-right:none;text-align:center;}
+.p-stage:first-child{border-radius:10px 0 0 10px;}.p-stage:last-child{border-radius:0 10px 10px 0;border-right:1px solid #1e1e26;}
+.p-stage:hover{background:rgba(23,95,255,.06);border-color:rgba(23,95,255,.25);}
+.p-stage.correct{background:rgba(0,229,200,.05);border-color:rgba(0,229,200,.35)!important;}
+.p-stage.wrong{animation:shake .25s;border-color:rgba(255,68,80,.35)!important;background:rgba(255,68,80,.05);}
+.p-stage.dimmed{opacity:.22;pointer-events:none;}
+.ps-ico{font-size:16px;margin-bottom:4px;}.ps-name{font-size:10px;font-weight:600;color:#c8c8d4;line-height:1.3;}.ps-sub{font-size:9px;color:#444;margin-top:1px;}
+
+.err-banner{background:rgba(255,68,80,.06);border:1px solid rgba(255,68,80,.25);border-radius:10px;padding:11px 13px;margin-bottom:10px;}
+.err-label{font-size:11px;font-weight:600;color:#ff8a94;margin-bottom:3px;display:flex;align-items:center;gap:5px;}
+.err-dot{width:7px;height:7px;border-radius:50%;background:#ff4450;animation:blink 1.2s infinite;flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+.err-text{font-size:12px;color:#ff8a94;line-height:1.6;}
+
+.analogy-row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:9px;}
+.an-item{background:#111113;border:1px solid #1e1e26;border-radius:8px;padding:8px 4px;text-align:center;}
+.an-ico{font-size:14px;margin-bottom:3px;}.an-stage{font-size:9px;color:#00E5C8;font-weight:500;margin-bottom:2px;}.an-name{font-size:10px;font-weight:500;color:#c8c8d4;line-height:1.2;}.an-sub{font-size:9px;color:#444;margin-top:1px;}
+
+.stage-tabs{display:flex;gap:0;margin-bottom:10px;overflow-x:auto;}
+.s-tab{flex:1;min-width:85px;background:#161619;border:1px solid #1e1e26;padding:9px 6px;cursor:pointer;transition:all .18s;border-right:none;text-align:center;}
+.s-tab:first-child{border-radius:9px 0 0 9px;}.s-tab:last-child{border-radius:0 9px 9px 0;border-right:1px solid #1e1e26;}
+.s-tab:hover{background:rgba(23,95,255,.06);}.s-tab.active{background:rgba(23,95,255,.1);border-color:rgba(23,95,255,.35);z-index:1;position:relative;}
+.s-tab .si{font-size:16px;margin-bottom:3px;}.s-tab .sn{font-size:9px;color:#444;margin-bottom:1px;}.s-tab .st{font-size:10px;font-weight:500;color:#6b6b7a;}.s-tab.active .st{color:#6e9fff;}
+
+.path-row{display:flex;align-items:center;gap:3px;margin-bottom:10px;}
+.path-dot{width:22px;height:22px;border-radius:50%;border:1.5px solid #252530;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;transition:all .3s;}
+.path-dot.on{border-color:#00E5C8;background:rgba(0,229,200,.08);}
+.path-line{flex:1;height:1px;background:#1e1e26;transition:background .3s;}.path-line.on{background:#00E5C8;}
+
+.stage-badge{display:inline-block;background:rgba(23,95,255,.12);border:1px solid rgba(23,95,255,.2);color:#6e9fff;font-size:10px;font-weight:500;padding:2px 8px;border-radius:4px;margin-bottom:6px;}
+.stage-badge.good{background:rgba(0,229,200,.1);border-color:rgba(0,229,200,.2);color:#00E5C8;}
+.stage-name{font-size:13px;font-weight:600;color:#F6F3F0;margin-bottom:4px;}
+.stage-desc{font-size:12px;color:#6b6b7a;line-height:1.6;margin-bottom:7px;}
+.stat-pills{display:flex;flex-wrap:wrap;gap:5px;}
+.stat-pill{background:#111113;border:1px solid #252530;border-radius:5px;padding:3px 8px;font-size:10px;color:#555;}
+.stat-pill.ok{border-color:rgba(0,229,200,.25);color:#00E5C8;}
+
+.quiz-wrap{background:#161619;border:1px solid #1e1e26;border-radius:12px;padding:14px 16px;margin-bottom:16px;transition:border-color .25s;}
+.quiz-wrap.highlight{border-color:rgba(23,95,255,.45);box-shadow:0 0 0 2px rgba(23,95,255,.08);}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
+.quiz-label{font-size:12px;font-weight:600;color:#F6F3F0;}
+.quiz-score{font-size:12px;color:#444;}
+.quiz-q{font-size:13px;font-weight:500;color:#F6F3F0;line-height:1.5;margin-bottom:10px;}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.opt-btn{background:#111113;border:1px solid #252530;color:#8a8a9a;padding:9px 11px;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;font-size:12px;text-align:left;transition:all .18s;line-height:1.4;}
+.opt-btn:hover{border-color:rgba(23,95,255,.35);color:#c8c8d4;}
+.opt-btn.correct{border-color:rgba(0,229,200,.4);background:rgba(0,229,200,.05);color:#00E5C8;}
+.opt-btn.wrong{border-color:rgba(255,68,80,.35);background:rgba(255,68,80,.05);color:#ff8a94;}
+.quiz-fb{margin-top:9px;font-size:12px;color:#555;line-height:1.6;}
+.quiz-fb.ok{color:#00E5C8;}
+.next-btn{margin-top:8px;background:transparent;border:1px solid #252530;color:#444;padding:6px 13px;border-radius:6px;font-size:11px;cursor:pointer;font-family:'Inter',sans-serif;display:none;transition:all .18s;}
+.next-btn:hover{border-color:#175FFF;color:#6e9fff;}
+
+/* ── FLYING TUTOR FLIGHT-PATH MARGIN CONTROL LAYER ── */
+#axonWidget {
+  position: absolute;
+  right: 12px;
+  top: 140px; /* Altered dynamically by our smooth aerodynamic scroll listener script */
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2000;
+  pointer-events: none;
+  transition: top 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bot-container {
+  width: 65px;
+  height: 85px;
+  position: relative;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: botFloat 2.5s ease-in-out infinite;
+}
+
+.bot-container::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  width: 14px;
+  height: 24px;
+  background: linear-gradient(to bottom, #00E5C8, rgba(23, 95, 255, 0.8), transparent);
+  border-radius: 50% 50% 20% 20%;
+  filter: drop-shadow(0 0 6px #00E5C8);
+  animation: jetThrust 0.15s ease-in-out infinite alternate;
+  z-index: 1;
+}
+
+.bot-head {
+  width: 50px;
+  height: 42px;
+  background: radial-gradient(circle at 30% 30%, #ffffff, #e2e8f0, #cbd5e1);
+  border-radius: 22px 22px 18px 18px;
+  box-shadow: inset -2px -3px 6px rgba(0,0,0,0.15), 0 4px 10px rgba(0,0,0,0.3);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.bot-head::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  width: 6px;
+  height: 9px;
+  background: #475569;
+  border-radius: 3px 3px 0 0;
+  left: calc(50% - 3px);
+}
+.bot-head::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 8px;
+  background: radial-gradient(circle at 30% 30%, #ffffff, #94a3b8);
+  border-radius: 50%;
+  left: calc(50% - 4px);
+}
+
+.bot-screen {
+  width: 38px;
+  height: 26px;
+  background: #111115;
+  border-radius: 12px;
+  border: 1.5px solid #334155;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 5px;
+  position: relative;
+  overflow: hidden;
+}
+
+.bot-eye {
+  width: 6px;
+  height: 10px;
+  background: #00E5C8;
+  border-radius: 3px;
+  box-shadow: 0 0 6px #00E5C8;
+  transition: all 0.2s;
+}
+
+.bot-smile {
+  position: absolute;
+  bottom: 4px;
+  width: 10px;
+  height: 5px;
+  border-bottom: 2px solid #00E5C8;
+  border-radius: 0 0 5px 5px;
+  filter: drop-shadow(0 0 2px #00E5C8);
+}
+
+.bot-body {
+  width: 34px;
+  height: 26px;
+  background: radial-gradient(circle at 30% 30%, #ffffff, #e2e8f0, #cbd5e1);
+  border-radius: 8px 8px 14px 14px;
+  margin-top: -3px;
+  box-shadow: inset -1px -2px 4px rgba(0,0,0,0.2), 0 3px 6px rgba(0,0,0,0.25);
+  position: relative;
+  z-index: 2;
+}
+
+.bot-body::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  width: 22px;
+  height: 8px;
+  border-bottom: 2px solid #334155;
+  border-radius: 0 0 10px 10px;
+}
+
+.bot-arm-left, .bot-arm-right {
+  position: absolute;
+  width: 10px;
+  height: 18px;
+  background: #e2e8f0;
+  border-radius: 5px;
+  top: 42px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.bot-arm-left {
+  left: -6px;
+  transform: rotate(20deg);
+  transform-origin: top right;
+}
+.bot-arm-right {
+  right: -6px;
+  transform: rotate(-35deg);
+  transform-origin: top left;
+  animation: botWave 1.2s ease-in-out infinite alternate;
+}
+
+.bot-container.talk .bot-eye {
+  height: 4px;
+  margin-top: 3px;
+}
+
+@keyframes botFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+@keyframes jetThrust { 0% { height: 20px; opacity: 0.9; } 100% { height: 26px; opacity: 1; } }
+@keyframes botWave { 0% { transform: rotate(-25deg); } 100% { transform: rotate(-45deg); } }
+
+#axonBubble {
+  background: #161619;
+  border: 1px solid rgba(23,95,255,.45);
+  border-radius: 14px 14px 14px 4px;
+  padding: 12px 14px; 
+  width: 240px;
+  margin-top: 8px; 
+  box-shadow: 0 8px 32px rgba(0,0,0,0.7);
+  opacity: 0; 
+  transform: scale(.95) translateY(-8px);
+  transition: opacity .25s ease, transform .25s ease;
+  pointer-events: none;
+}
+#axonBubble.vis { opacity: 1; transform: scale(1) translateY(0); pointer-events: auto; }
+.ax-name {
+  font-size: 10px; font-weight: 600; color: #175FFF;
+  margin-bottom: 5px; display: flex; align-items: center; gap: 5px;
+}
+.ax-dot { width: 6px; height: 6px; border-radius: 50%; background: #00E5C8; display: inline-block; flex-shrink: 0; }
+#axonMsg { font-size: 11.5px; color: #c8c8d4; line-height: 1.65; }
+#axonBtns { display: flex; flex-direction: column; gap: 5px; margin-top: 9px; }
+.axon-btn {
+  background: #175FFF; color: #fff; border: none;
+  padding: 6px 11px; border-radius: 6px;
+  font-size: 11px; font-weight: 600; cursor: pointer;
+  font-family: 'Inter',sans-serif; width: 100%;
+  text-align: left; display: block;
+  transition: background .15s;
+}
+.axon-btn:hover { background: #1249cc; }
+.axon-btn.soft { background: transparent; border: 1px solid #2a2a34; color: #6b6b7a; }
+.axon-btn.soft:hover { border-color: #175FFF; color: #6e9fff; }
+
+@media(max-width: 1160px) {
+  #axonWidget { right: 16px; width: 210px; }
+  #axonBubble { width: 210px; }
+}
+@media(max-width: 800px) {
+  #axonWidget { display: none; }
+  .two-col { grid-template-columns: 1fr; }
+}
+
+.focus-highlight{box-shadow:0 0 0 3px rgba(23,95,255,.12);border-radius:8px;outline:2px solid rgba(23,95,255,.18);transition:box-shadow .25s,outline .25s;}
+</style>
+</head><body>
+<div class="topbar"><div class="brand"><div class="brand-dot">D</div><div><div class="brand-name">Deccan AI Experts</div><div class="brand-sub">Interactive Learning Lab</div></div></div><div class="mod-pill">Module 1 · The Brain Behind AI</div></div>
+<div class="steps"><div class="step"><div class="step-num active" id="sn0">1</div><span class="step-lbl active" id="sl0">Learn</span></div><div class="step-line" id="sl-0"></div><div class="step"><div class="step-num" id="sn1">2</div><span class="step-lbl" id="sl1">Pick scenario</span></div><div class="step-line" id="sl-1"></div><div class="step"><div class="step-num" id="sn2">3</div><span class="step-lbl" id="sl2">Run inference</span></div><div class="step-line" id="sl-2"></div><div class="step"><div class="step-num" id="sn3">4</div><span class="step-lbl" id="sl3">Quiz</span></div></div>
+
+<div id="mainPage" class="layout">
+<div class="content">
+
+  <div class="hero" id="heroSection"><div class="hero-tag">Module 1</div><h1>The Brain Behind AI</h1><p>LLMs ingest data, pass it through a Transformer, and use 175B+ parameters to generate useful output. Try the four scenarios from the video.</p></div>
+  <div class="card info-card" id="conceptCard"><div class="info-icon">⚡</div><div class="info-body"><h3>What the video covered</h3><p>LLMs are trained on <strong>web text, code, books, and articles</strong>. Data passes through a <strong>Transformer</strong> with 175B+ <strong>parameters</strong> — weights that track patterns and semantic relationships. More active parameters = richer reasoning.</p></div></div>
+  <div class="reveal" id="simArea">
+    <div style="display:grid;grid-template-columns:1fr 118px 1fr;gap:10px;margin-bottom:10px;">
+      <div class="card" id="scenCard"><div class="card-label">Scenario</div>
+        <select id="scenSel" onchange="updateScen()"><option value="i">Raw ingredients → Recipe (Meal Planner)</option><option value="l">Travel notes → Itinerary (Travel Planner)</option><option value="d">Rough outline → Article (Drafting Assistant)</option><option value="j">Technical jargon → Explanation (Academic Tutor)</option></select>
+        <div style="background:#111113;border:1px solid #252530;border-radius:7px;padding:9px;font-size:11px;color:#555;line-height:1.6;margin-bottom:9px;"><span style="font-size:10px;font-weight:600;color:#444;display:block;margin-bottom:3px;">Input</span><span id="scenPrev">eggs, flour, butter, sugar, vanilla, baking powder, milk — need something for sunday</span></div>
+        <button class="primary-btn" id="runBtn" onclick="runInference()" disabled>Run inference →</button>
+      </div>
+      <div class="card" id="brainCard" style="display:flex;flex-direction:column;align-items:center;padding:11px 7px;">
+        <div class="card-label" style="text-align:center;width:100%">Model</div>
+        <div style="width:100px;height:100px;position:relative;margin:6px auto 10px;display:flex;align-items:center;justify-content:center;">
+          <div style="position:absolute;border-radius:50%;border:1px solid rgba(23,95,255,.12);width:76px;height:76px;top:50%;left:50%;transform:translate(-50%,-50%);transition:border-color .4s;" id="o1"></div>
+          <div style="position:absolute;border-radius:50%;border:1px solid rgba(23,95,255,.12);width:100px;height:100px;top:50%;left:50%;transform:translate(-50%,-50%);transition:border-color .4s;" id="o2"></div>
+          <div id="brain" style="width:54px;height:54px;border-radius:50%;background:rgba(23,95,255,.12);border:2px solid rgba(23,95,255,.25);display:flex;align-items:center;justify-content:center;font-size:22px;z-index:2;position:relative;transition:all .4s;">🧠</div>
+        </div>
+        <div style="width:100%"><div style="display:flex;justify-content:space-between;font-size:10px;color:#555;margin-bottom:5px;"><span>Params</span><span style="font-weight:700;color:#175FFF;" id="parlbl">0B</span></div><input type="range" id="slider" min="0" max="100" value="0" oninput="onSlider(this.value)" disabled><div class="range-labels"><span>0</span><span>175B+</span></div></div>
+      </div>
+      <div class="card" id="outputCard"><div class="card-label">Output</div><div class="out-box" id="outputBox"><span style="color:#2e2e3a;font-size:11px;">Choose a scenario, adjust the slider, then click Run.</span></div><div class="out-note" id="outputStatus">Waiting…</div></div>
+    </div>
+    <div class="card" id="metricsCard"><div class="card-label">Evaluation metrics</div><div class="metrics"><div class="metric"><div class="metric-val" id="mv1">—</div><div class="metric-lbl">Coherence</div></div><div class="metric"><div class="metric-val" id="mv2">—</div><div class="metric-lbl">Clarity</div></div><div class="metric"><div class="metric-val" id="mv3">—</div><div class="metric-lbl">Token resolution</div></div><div class="metric"><div class="metric-val" id="mv4">—</div><div class="metric-lbl">Reasoning depth</div></div></div></div>
+  </div>
+  <div class="quiz-wrap reveal" id="quizWrap"><div class="quiz-header"><span class="quiz-label">Check your understanding</span><span class="quiz-score" id="qs">0 / 4</span></div><div class="quiz-q" id="qq"></div><div class="quiz-opts" id="qo"></div><div class="quiz-fb" id="qfb"></div><button class="next-btn" id="qnext" onclick="nextQ()">Next →</button></div>
+
+</div>
+
+<div id="axonWidget">
+  <div class="bot-container" id="axonBot" onclick="toggleAxon()">
+    <div class="bot-head">
+      <div class="bot-screen">
+        <div class="bot-eye"></div>
+        <div class="bot-eye"></div>
+        <div class="bot-smile"></div>
+      </div>
+    </div>
+    <div class="bot-body"></div>
+    <div class="bot-arm-left"></div>
+    <div class="bot-arm-right"></div>
+  </div>
+
+  <div id="axonBubble">
+    <div class="ax-name"><span class="ax-dot"></span>Axon</div>
+    <div id="axonMsg">Hi! I'm Axon, your guide.</div>
+    <div id="axonBtns"></div>
+  </div>
+</div>
+
+</div>
+<script>
+let axonOpen = false;
+
+function smoothTutorFlight() {
+  const widget = document.getElementById('axonWidget');
+  if(!widget) return;
+  
+  let currentScrollY = window.scrollY;
+  let viewportHeight = window.innerHeight;
+  let flyTargetTop = currentScrollY + (viewportHeight / 3);
+  
+  let maxDocumentHeight = document.documentElement.scrollHeight;
+  let floorLimit = maxDocumentHeight - widget.offsetHeight - 80;
+  
+  let finalFlightCoordinate = Math.max(120, Math.min(flyTargetTop, floorLimit));
+  widget.style.top = Math.round(finalFlightCoordinate) + 'px';
+}
+
+window.addEventListener('scroll', smoothTutorFlight);
+window.addEventListener('resize', smoothTutorFlight);
+
+function flyTo(targetId, msg, btns) {
+  const target = document.getElementById(targetId);
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  speak(msg, btns);
+  setTimeout(smoothTutorFlight, 400);
+}
+
+function speak(msg, btns) {
+  document.getElementById('axonMsg').innerHTML = msg;
+  const bb = document.getElementById('axonBtns');
+  bb.innerHTML = '';
+  (btns || []).forEach(b => {
+    const el = document.createElement('button');
+    el.className = 'axon-btn' + (b.soft ? ' soft' : '');
+    el.textContent = b.t;
+    el.onclick = () => { if (window[b.f]) window[b.f](); };
+    bb.appendChild(el);
+  });
+  document.getElementById('axonBubble').classList.add('vis');
+  const bot = document.getElementById('axonBot');
+  if (bot) { 
+    bot.classList.add('talk'); 
+    clearTimeout(window._tt); 
+    window._tt = setTimeout(() => bot.classList.remove('talk'), 1400); 
+  }
+  axonOpen = true;
+}
+
+function silence() {
+  document.getElementById('axonBubble').classList.remove('vis');
+  axonOpen = false;
+}
+
+function toggleAxon() {
+  axonOpen ? silence() : document.getElementById('axonBubble').classList.add('vis');
+  axonOpen = !axonOpen;
+}
+
+const sc={i:{t:'eggs, flour, butter, sugar, vanilla, baking powder, milk — need something for sunday',lo:'%7 m% @bake^^ NULL [TOKEN OVERFLOW]',mi:'Baking is a popular culinary activity. Many households enjoy weekend cooking...',hi:'Sunday Vanilla Butter Cake\n\n2 cups flour · 3 eggs · ½ cup butter · 1 cup sugar\n2 tsp vanilla · 1 tsp baking powder\n\nCream butter and sugar. Beat in eggs. Fold in flour. Bake at 180°C for 35 min.'},l:{t:'NYC → SFO · 3 days · midrange budget · history + food · avoid tourist crowds',lo:'NYC SFO [VECTOR MISMATCH] NULL',mi:'New York and San Francisco are both major cities with many attractions...',hi:'3-Day NYC → SF Itinerary\n\nDay 1 NYC: Ellis Island · Tenement Museum · Little Italy dinner\nDay 2 Transit: Early flight · Mission District · Tartine Bakery\nDay 3 SF: Alcatraz morning · Ferry Building market'},d:{t:'outline: intro AI basics, why it matters now, how transformers work, future implications, conclusion',lo:'intro AI [STRUCT_ERR] NULL',mi:'Artificial intelligence is an important topic that many companies are now investing in...',hi:'The AI Revolution\n\n§1 Introduction — AI is reshaping every industry.\n§2 Why It Matters — Automation, personalisation, acceleration.\n§3 How Transformers Work — Neural networks learn from billions of examples.\n§4 Future Implications — Responsible deployment will define the next decade.\n§5 Conclusion — AI literacy is now a core skill.'},j:{t:'RLHF reward modeling with KL-divergence penalty on policy gradient optimization',lo:'RLHF KL [PARSE_ERR] undefined',mi:'RLHF is a training method. KL-divergence is a statistical concept used in AI...',hi:'RLHF trains AI by collecting human preference rankings. A reward model scores responses. KL-divergence prevents the policy drifting too far from its baseline — keeping improvements stable and safe.'}};
+let cur='i',ran=false,qI=0,qS=0;
+function advStep(n){for(let i=0;i<=n;i++){document.getElementById('sn'+i).className='step-num done';document.getElementById('sl'+i).className='step-lbl';if(i<n&&document.getElementById('sl-'+i))document.getElementById('sl-'+i).className='step-line done';}if(n+1<=3){document.getElementById('sn'+(n+1)).className='step-num active';document.getElementById('sl'+(n+1)).className='step-lbl active';}}
+function showEl(id){document.getElementById(id).classList.add('show');}
+function on(on){['brain','o1','o2'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.borderColor=on?'rgba(0,229,200,.5)':'';e.style.background=on?'rgba(0,229,200,.08)':'';}});}
+function updateScen(){cur=document.getElementById('scenSel').value;document.getElementById('scenPrev').textContent=sc[cur].t;ran=false;flyTo('scenCard',"Good choice! Now drag the parameter slider all the way to 175B+. Watch the output change at each level.",[{t:"Got it",f:"silence"}]);}
+function onSlider(v){const b=Math.round(v/100*175);document.getElementById('parlbl').textContent=v>=100?'175B+':b+'B';const isOn=v>=80;on(isOn);document.getElementById('slider').className=isOn?'lit':'';document.getElementById('runBtn').disabled=false;if(ran)runInference();if(v>15&&v<75&&!ran)flyTo('brainCard',"Getting there! Push all the way to 175B+ to see full inference.",[{t:"Pushing!",f:"silence"}]);}
+function runInference(){ran=true;advStep(2);const v=parseInt(document.getElementById('slider').value);const s=sc[cur];const box=document.getElementById('outputBox');setTimeout(()=>{box.className='out-box';if(v<20){box.className='out-box error';box.textContent=s.lo;setM(2,5,8,1);document.getElementById('outputStatus').textContent='Failed — too few parameters';flyTo('outputCard',"Parameters too low — slide it up!",[{t:"Going higher",f:"silence"}]);}else if(v<75){box.className='out-box warn';box.textContent=s.mi;setM(45,40,55,30);document.getElementById('outputStatus').textContent='Partial — increase parameters';flyTo('outputCard',"Better! The model understands language but isn't closely following your input. Try 175B+!",[{t:"Let me try",f:"silence"}]);}else{box.className='out-box active';box.textContent=s.hi;setM(97,94,99,91);document.getElementById('outputStatus').textContent='Full inference — 175B+ active';setTimeout(()=>flyTo('metricsCard',"At 175B+ parameters, the model transforms the input into a structured, useful output — exactly what the video demonstrated. Ready for the quiz?",[{t:"Quiz time!",f:"openQuiz"},{t:"Try another",f:"silence"}]),400);}},150);}
+function openQuiz(){silence();showEl('quizWrap');advStep(3);loadQ();setTimeout(()=>flyTo('quizWrap',"Four questions — all based on what the video covered.",[{t:"Ready",f:"silence"}]),300);}
+function setM(a,b,c,d){['mv1','mv2','mv3','mv4'].forEach((id,i)=>{const e=document.getElementById(id);e.textContent=[a,b,c,d][i]+'%';e.classList.toggle('on',a>80);});}
+const Qs=[
+  {
+    q:"According to the video, what types of data does an LLM ingest during training?",
+    opts:["Only Wikipedia articles","Web text, programming code, books, and articles","Only structured databases and spreadsheets","Audio and video files"],
+    ans:1,
+    exp:"LLMs ingest diverse repositories — unstructured web text, code documentation, books, and articles — to build broad language understanding."
+  },
+  {
+    q:"The video gives an example of an LLM turning a messy list of ingredients into a structured recipe. Which capability does this demonstrate?",
+    opts:["Real-time web browsing","Transforming unstructured input into a structured, useful output","Reading images and photographs","Translating between languages"],
+    ans:1,
+    exp:"This is LLM inference in action — taking raw, disorganised input and generating a well-structured, task-appropriate output based on learned patterns."
+  },
+  {
+    q:"The video describes a '24/7 academic tutor' use case. What makes LLMs suitable for this role?",
+    opts:["They can access live databases","They can dynamically simplify complex jargon into step-by-step human learning models","They are cheaper than human tutors","They memorise textbooks word for word"],
+    ans:1,
+    exp:"LLMs can break down complex technical material into accessible, step-by-step explanations because they've learned from vast educational text during training."
+  },
+  {
+    q:"The video mentions 175 billion parameters. What do these parameters actually represent?",
+    opts:["The number of words the model knows","The number of servers required to run the model","Mathematical weights that track patterns, correlations, and semantic relationships","The number of training examples used"],
+    ans:2,
+    exp:"Parameters are the numerical weights inside the neural network. Each one captures a pattern or relationship learned during training — 175B of them means extremely rich language understanding."
+  }
+];
+
+function loadQ(){const q=Qs[qI];document.getElementById('qq').textContent=(qI+1)+'. '+q.q;document.getElementById('qfb').textContent='';document.getElementById('qfb').className='quiz-fb';document.getElementById('qnext').style.display='none';const opts=document.getElementById('qo');opts.innerHTML='';q.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt-btn';b.textContent=o;b.onclick=()=>{document.querySelectorAll('.opt-btn').forEach(x=>x.onclick=null);const fb=document.getElementById('qfb');if(i===q.ans){b.classList.add('correct');qS++;fb.textContent=q.exp;fb.className='quiz-fb ok';flyTo('quizWrap','✅ '+q.exp,[{t:Qs.length-1>qI?"Next →":"Finish",f:Qs.length-1>qI?"nextA":"finishQuiz"}]);}else{b.classList.add('wrong');document.querySelectorAll('.opt-btn')[q.ans].classList.add('correct');fb.textContent=q.exp;flyTo('quizWrap',q.exp,[{t:Qs.length-1>qI?"Next →":"Finish",f:Qs.length-1>qI?"nextA":"finishQuiz"}]);}document.getElementById('qs').textContent=qS+' / '+Qs.length;};opts.appendChild(b);});}
+function nextA(){silence();qI++;loadQ();}
+function nextQ(){qI++;loadQ();}
+function finishQuiz(){silence();const ms=["Re-watch the video and focus on the use cases.","Good! Review the concept card once more.","Outstanding — you understand how LLMs process information. 🎓"];setTimeout(()=>flyTo('quizWrap','You scored '+qS+'/'+Qs.length+'. '+ms[qS<2?0:qS<4?1:2],[{t:"Thanks Axon!",f:"silence"}]),200);}
+loadQ();
+
+window.addEventListener('load',()=>{
+  smoothTutorFlight();
+  setTimeout(()=>flyTo('heroSection',"Hi! I'm Axon. This video showed how LLMs transform raw input into useful output using 175B+ parameters. Read the concept card, then I'll unlock the simulator!",[{t:"Show me the sim",f:"showSim"}]),500);
+});
+
+function showSim(){showEl('simArea');advStep(1);document.getElementById('slider').disabled=false;setTimeout(()=>flyTo('scenCard',"Pick a scenario from the dropdown — each is a real use case from the video. Drag the slider from 0 to 175B+ and click Run!",[{t:"Got it!",f:"silence"}],),350);}
+</script>
+</body></html>
