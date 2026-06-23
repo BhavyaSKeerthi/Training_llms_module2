@@ -96,10 +96,10 @@ input[type=range].lit::-webkit-slider-thumb{background:var(--cyan);}
 
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
 .metric{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px;text-align:center;transition:border-color .4s;}
-.metric-val{font-size:16px;font-weight:800;color:#2e2e3a;margin-bottom:2px;transition:color .4s;}
+.metric-val{font-size:16px;font-weight:800;color:#c2c2ce;margin-bottom:2px;transition:color .4s;}
 .metric-val.on{color:var(--cyan);}
 .metric.on{border-color:rgba(0,229,200,.3);}
-.metric-lbl{font-size:10px;color:#444;}
+.metric-lbl{font-size:10px;color:#888;}
 
 .quiz-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;}
 .quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
@@ -360,7 +360,7 @@ input[type=range].lit::-webkit-slider-thumb{background:var(--cyan);}
 
 <script>
 /* ════════════ STATE ════════════ */
-let cur='i', ran=false, qI=0, qS=0;
+let cur='i', ran=false, qI=0, qS=0, fullRewarded=false;
 let xp=0, level=1, streak=0, hearts=3;
 const XP_PER_LEVEL=100;
 
@@ -429,7 +429,7 @@ function flyTo(id, msg, btns, mood, robotId){
 }
 function silence(){document.getElementById('dockActions').innerHTML=''; setMood('idle');}
 function tryAnother(){
-  ran=false;
+  ran=false; fullRewarded=false;
   const slider=document.getElementById('slider');
   slider.value=0; slider.className=''; slider.disabled=true;
   document.getElementById('parlbl').textContent='0B';
@@ -533,9 +533,29 @@ function updateScen(){
   if(!cur) return;
   document.getElementById('scenPrev').textContent=sc[cur].t;
   document.getElementById('slider').disabled=false;
-  ran=false;
+  document.getElementById('runBtn').disabled=false;
+  ran=false; fullRewarded=false;
   addXP(5,'scenCard');
-  flyTo('brainCard',"Great pick! Now drag the parameter slider all the way to 175B+ and watch the output quality change.",[{t:"On it!",f:"silence"}],'happy','scenCard');
+  flyTo('runBtn',"Great pick! Hit <strong>Run inference</strong> now to see the output at 0B — then slide the parameters up and run again to compare how the quality changes.",[{t:"Run it!",f:"runInference"}],'happy','scenCard');
+}
+
+/* Pure render — updates the output box, metrics and status for the CURRENT slider value */
+function renderOutput(){
+  const v=parseInt(document.getElementById('slider').value);
+  const s=sc[cur];
+  const box=document.getElementById('outputBox');
+  const stat=document.getElementById('outputStatus');
+  if(v<20){
+    box.className='out-box error'; box.textContent=s.lo;
+    setMetrics(2,5,8,1); stat.textContent='~0B — noise, no real understanding';
+  } else if(v<75){
+    box.className='out-box warn'; box.textContent=s.mi;
+    setMetrics(45,40,55,30); stat.textContent='Mid-range — partial quality';
+  } else {
+    box.className='out-box active'; box.textContent=s.hi;
+    setMetrics(97,94,99,91); stat.textContent='175B+ — full inference';
+  }
+  return v;
 }
 
 function onSlider(v){
@@ -545,42 +565,36 @@ function onSlider(v){
   setBrain(isOn);
   document.getElementById('slider').className=isOn?'lit':'';
   document.getElementById('runBtn').disabled=false;
-  if(ran) runInference();
-  if(v>15&&v<75&&!ran){
-    flyTo('brainCard',"Getting there! Push all the way to 175B+ to unlock full inference.",[{t:"Pushing!",f:"silence"}],'think');
-  } else if(v>=100&&!ran){
-    flyTo('runBtn',"175B+ unlocked — hit <strong>Run inference</strong> to see what happens!",[{t:"Run it!",f:"runInference"}],'wow','scenCard');
+  if(ran){
+    renderOutput();                              /* live comparison as the slider moves */
+    if(v>=75 && !fullRewarded) celebrateFull();  /* first time reaching full quality */
   }
 }
 
 function runInference(){
-  ran=true; advStep(2);
-  const v=parseInt(document.getElementById('slider').value);
-  const s=sc[cur];
-  const box=document.getElementById('outputBox');
+  if(!cur) return;
+  advStep(2);
   setTimeout(()=>{
-    box.className='out-box';
-    if(v<20){
-      box.className='out-box error'; box.textContent=s.lo;
-      setMetrics(2,5,8,1);
-      document.getElementById('outputStatus').textContent='Failed — too few parameters';
-      loseHeart(); resetStreak();
-      flyTo('outputCard',"Too few parameters — the model can't make sense of your input yet. Slide it higher!",[{t:"Going higher",f:"silence"}],'sad');
-    } else if(v<75){
-      box.className='out-box warn'; box.textContent=s.mi;
-      setMetrics(45,40,55,30);
-      document.getElementById('outputStatus').textContent='Partial — increase parameters';
-      addXP(10,'outputCard'); bumpStreak();
-      flyTo('outputCard',"Better! The model understands the language but isn't tightly following your input. Try 175B+ for full quality!",[{t:"Max it out",f:"silence"}],'think');
+    const v=renderOutput();
+    ran=true;
+    if(v>=75){
+      if(!fullRewarded) celebrateFull();
+      else flyTo('simArea',"Full inference at 175B+. Compare it to the noise at 0B — that's the power of parameters. Check the metrics or try another scenario.",[{t:"See metrics →",f:"showMetrics"},{t:"Try another scenario",f:"tryAnother"}],'celebrate','brainCard');
+    } else if(v<20){
+      flyTo('simArea',"At ~0B parameters the model just produces noise — no understanding yet. Now slide the parameters up and watch the same input transform! 🎚️",[{t:"Got it",f:"silence"}],'think','brainCard');
     } else {
-      box.className='out-box active'; box.textContent=s.hi;
-      setMetrics(97,94,99,91);
-      document.getElementById('outputStatus').textContent='Full inference — 175B+ active';
-      addXP(30,'outputCard'); bumpStreak(); confettiBurst(16);
-      showToast('🧠','Full inference!','175B+ parameters engaged');
-      setTimeout(()=>flyTo('outputCard',"Look at that structured output! 🔥 175B+ parameters turned raw input into something actually useful. Check the evaluation metrics next.",[{t:"See metrics →",f:"showMetrics"}],'celebrate'),400);
+      flyTo('simArea',"Better! The model understands language but isn't tightly following your input. Push toward 175B+ for full quality.",[{t:"Keep sliding",f:"silence"}],'happy','brainCard');
     }
   },150);
+}
+
+/* One-time celebration + reward when full 175B+ inference is first reached */
+function celebrateFull(){
+  fullRewarded=true; ran=true; advStep(2);
+  renderOutput();
+  addXP(30,'outputCard'); bumpStreak(); confettiBurst(16);
+  showToast('🧠','Full inference!','175B+ parameters engaged');
+  flyTo('simArea',"Look at that structured output! 🔥 Compare it to the noise at 0B — that's exactly what 175B+ parameters buy you. Check the metrics next.",[{t:"See metrics →",f:"showMetrics"},{t:"Try another scenario",f:"tryAnother"}],'celebrate','brainCard');
 }
 
 function setMetrics(a,b,c,d){
